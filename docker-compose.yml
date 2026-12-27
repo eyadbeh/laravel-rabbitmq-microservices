@@ -48,6 +48,33 @@ services:
       retries: 5
 
 
+  mysql:
+    image: mysql:8.4
+    container_name: demo-mysql
+
+    # 3307 on the host, so it does not clash with a local MySQL
+    ports:
+      - "3307:3306"
+
+    environment:
+      MYSQL_USER: demo
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: secret
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+    restart: unless-stopped
+
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u demo -psecret"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+
 volumes:
   rabbitmq_data:
   redis_data:
+  mysql_data:
